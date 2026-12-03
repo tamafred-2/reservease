@@ -4,13 +4,25 @@ declare(strict_types=1);
 function startSecureSession(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
+        // Load .env locally and read Vercel's process environment before selecting
+        // a session backend. Vercel instances do not share their local session files.
+        require_once __DIR__ . '/../config/database.php';
+        $sessionStore = getenv('SESSION_STORE') ?: ($_ENV['SESSION_STORE'] ?? 'file');
+
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',
-            'secure'   => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+            'secure'   => (isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'),
             'httponly' => true,
             'samesite' => 'Strict',
         ]);
+
+        if ($sessionStore === 'database') {
+            require_once __DIR__ . '/database_session_handler.php';
+            session_set_save_handler(new DatabaseSessionHandler(getDBConnection()), true);
+        }
+
         session_start();
     }
 }

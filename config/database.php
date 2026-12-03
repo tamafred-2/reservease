@@ -42,6 +42,14 @@ function getDBConnection(): PDO
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
 
+        // TiDB Cloud public endpoints require TLS. FrankenPHP's Alpine image
+        // provides the system CA bundle at /etc/ssl/cert.pem.
+        $caPath = $env('DB_SSL_CA', '/etc/ssl/cert.pem');
+        if (is_readable($caPath)) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+
         try {
             $pdo = new PDO($dsn, $user, $pass, $options);
         } catch (PDOException $e) {

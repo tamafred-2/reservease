@@ -1,10 +1,12 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/auth_guard.php';
+
 function generateCsrfToken(): string
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
+        startSecureSession();
     }
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -15,7 +17,7 @@ function generateCsrfToken(): string
 function verifyCsrfToken(): void
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
+        startSecureSession();
     }
     $headerToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
     $sessionToken = $_SESSION['csrf_token'] ?? '';

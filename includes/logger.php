@@ -1,0 +1,79 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Ensure users table has first/middle/last name columns and user_logs exists.
+ * Safe for databases imported before settings/profile fields were added.
+ */
+function ensureUserSettingsSchema(PDO $pdo): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+
+    try {
+        $colCheck = $pdo->query("SHOW COLUMNS FROM users LIKE 'first_name'")->fetch();
+        if (!$colCheck) {
+            $pdo->exec(
+                "ALTER TABLE users
+                 ADD COLUMN first_name VARCHAR(60) NOT NULL DEFAULT '' AFTER school_id,
+                 ADD COLUMN middle_name VARCHAR(60) DEFAULT NULL AFTER first_name,
+                 ADD COLUMN last_name VARCHAR(60) NOT NULL DEFAULT '' AFTER middle_name"
+            );
+            $pdo->exec(
+                "UPDATE users
+                 SET first_name = SUBSTRING_INDEX(full_name, ' ', 1),
+                     last_name = IF(LOCATE(' ', full_name) > 0, SUBSTRING_INDEX(full_name, ' ', -1), '')
+                 WHERE first_name = ''"
+            );
+        }
+
+        $pdo->exec(
+            "CREATE TABLE IF NOT EXISTS user_logs (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                user_id INT UNSIGNED NOT NULL,
+                category ENUM('security', 'activity') NOT NULL,
+                action VARCHAR(80) NOT NULL,
+                details VARCHAR(255) DEFAULT NULL,
+                ip_address VARCHAR(45) DEFAULT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_user_logs_user
+                    FOREIGN KEY (user_id) REFERENCES users(id)
+                    ON DELETE CASCADE ON UPDATE CASCADE,
+                INDEX idx_user_logs_lookup (user_id, category, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+        );
+    } catch (Throwable $e) {
+        error_log('Schema sync skipped: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Record a security or activity event for a user.
+ * Fails silently if the log table is not yet migrated so core flows never break.
+ */
+function logUserEvent(PDO $pdo, int $userId, string $category, string $action, string $details = ''): void
+{
+    if (!in_array($category, ['security', 'activity'], true)) {
+        return;
+    }
+
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO user_logs (user_id, category, action, details, ip_address)
+             VALUES (:user_id, :category, :action, :details, :ip_address)'
+        );
+        $stmt->execute([
+            ':user_id'    => $userId,
+            ':category'   => $category,
+            ':action'     => mb_substr($action, 0, 80),
+            ':details'    => $details !== '' ? mb_substr($details, 0, 255) : null,
+            ':ip_address' => $ip !== '' ? mb_substr($ip, 0, 45) : null,
+        ]);
+    } catch (Throwable $e) {
+        error_log('User log insert skipped: ' . $e->getMessage());
+    }
+}

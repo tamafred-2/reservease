@@ -10,10 +10,10 @@ const API = {
 
     async request(endpoint, options = {}) {
         const defaultHeaders = {
-            'Content-Type': 'application/json',
             'X-CSRF-Token': this.getCsrfToken(),
             'Accept': 'application/json'
         };
+        if (!(options.body instanceof FormData)) defaultHeaders['Content-Type'] = 'application/json';
 
         const config = {
             ...options,
@@ -24,7 +24,13 @@ const API = {
         };
 
         const response = await fetch(endpoint, config);
-        const data = await response.json();
+        const text = await response.text();
+        let data = {};
+        try {
+            data = text ? JSON.parse(text) : {};
+        } catch {
+            throw new Error(`Unexpected server response (HTTP ${response.status}).`);
+        }
 
         if (!response.ok) {
             throw new Error(data.message || `HTTP Error ${response.status}`);
@@ -41,6 +47,13 @@ const API = {
         return this.request(endpoint, {
             method: 'POST',
             body: JSON.stringify(body)
+        });
+    },
+
+    upload(endpoint, formData) {
+        return this.request(endpoint, {
+            method: 'POST',
+            body: formData
         });
     }
 };

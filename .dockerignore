@@ -1,0 +1,8 @@
+.env
+.git
+.vercel
+.vscode
+.idea
+node_modules
+vendor
+*.log

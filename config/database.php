@@ -21,11 +21,19 @@ function getDBConnection(): PDO
     static $pdo = null;
 
     if ($pdo === null) {
-        $host = $_ENV['DB_HOST'] ?? '127.0.0.1';
-        $port = $_ENV['DB_PORT'] ?? '3306';
-        $db   = $_ENV['DB_NAME'] ?? 'reservease_db';
-        $user = $_ENV['DB_USER'] ?? 'root';
-        $pass = $_ENV['DB_PASS'] ?? '';
+        $env = static function (string $key, string $default): string {
+            $value = getenv($key);
+            if ($value !== false) {
+                return $value;
+            }
+            return $_ENV[$key] ?? $default;
+        };
+
+        $host = $env('DB_HOST', '127.0.0.1');
+        $port = $env('DB_PORT', '3306');
+        $db   = $env('DB_NAME', 'reservease_db');
+        $user = $env('DB_USER', 'root');
+        $pass = $env('DB_PASS', '');
 
         $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
         $options = [

@@ -20,7 +20,7 @@ $sql = 'SELECT r.id, r.user_id, u.full_name AS requester_name, u.school_id, u.de
                b.name AS building_name, f.floor_label, f.facility_type,
                f.name AS facility_name, f.room_code,
                r.reservation_date, r.start_time, r.end_time, r.purpose, r.attendees_count,
-               r.status, r.reference_code, r.pass_token, r.reviewed_at,
+               r.status, r.reference_code, r.reviewed_at,
                rev.full_name AS approved_by_name
         FROM reservations r
         INNER JOIN users u ON u.id = r.user_id

@@ -1,9 +1,24 @@
 <?php
 declare(strict_types=1);
 
-/** Build a one-page, branded reservation-pass PDF without external libraries. */
+/** Build a one-page, branded reservation-pass PDF. */
 function buildReservationPassPdf(array $pass, string $logoPath): string
 {
+    $autoloadPath = __DIR__ . '/../vendor/autoload.php';
+    if (!is_file($autoloadPath)) {
+        throw new RuntimeException('PDF QR generation is unavailable. Install the Composer dependencies first.');
+    }
+    require_once $autoloadPath;
+
+    $qrOptions = new \chillerlan\QRCode\QROptions();
+    $qrOptions->eccLevel = \chillerlan\QRCode\Common\EccLevel::M;
+    $qrOptions->addQuietzone = true;
+    $qrOptions->quietzoneSize = 4;
+    $qrMatrix = (new \chillerlan\QRCode\QRCode($qrOptions))
+        ->addSegment(new \chillerlan\QRCode\Data\Byte((string) $pass['verification_url']))
+        ->getQRMatrix()
+        ->getBooleanMatrix();
+
     $logoBytes = file_get_contents($logoPath);
     $logoInfo = @getimagesize($logoPath);
     if ($logoBytes === false || !$logoInfo || ($logoInfo['mime'] ?? '') !== 'image/jpeg') {
@@ -57,13 +72,32 @@ function buildReservationPassPdf(array $pass, string $logoPath): string
         $y -= 38;
     }
 
-    $content .= "0.91 0.95 0.92 rg 38 82 519 94 re f\n";
-    $content .= $text(52, 155, 'ONLINE VERIFICATION', 9, true, '0.02 0.30 0.20');
-    $content .= $text(52, 137, 'Verification code', 8, false, '0.15 0.23 0.19');
-    $token = strtoupper((string) $pass['pass_token']);
-    $content .= $text(52, 119, substr($token, 0, 32), 8, true, '0.02 0.30 0.20');
-    $content .= $text(52, 105, substr($token, 32), 8, true, '0.02 0.30 0.20');
-    $content .= $text(52, 89, 'Click here to verify this pass online.', 8, true, '0.02 0.30 0.20');
+    $content .= "0.91 0.95 0.92 rg 38 35 519 145 re f\n";
+    $content .= $text(52, 151, 'SCAN TO VERIFY', 10, true, '0.02 0.30 0.20');
+    $content .= $text(52, 132, 'Open your phone camera and scan this code.', 9, false, '0.15 0.23 0.19');
+    $content .= $text(52, 115, 'The page shows the current reservation status.', 8, false, '0.35 0.43 0.39');
+
+    $qrX = 420.0;
+    $qrY = 43.0;
+    $qrSize = 124.0;
+    $matrixSize = count($qrMatrix);
+    $moduleSize = $qrSize / $matrixSize;
+    $content .= "1 1 1 rg 416 39 132 132 re f\n";
+    foreach ($qrMatrix as $rowIndex => $row) {
+        $runStart = null;
+        $row[] = false;
+        foreach ($row as $columnIndex => $isDark) {
+            if ($isDark && $runStart === null) {
+                $runStart = $columnIndex;
+            } elseif (!$isDark && $runStart !== null) {
+                $x = $qrX + ($runStart * $moduleSize);
+                $y = $qrY + (($matrixSize - 1 - $rowIndex) * $moduleSize);
+                $width = ($columnIndex - $runStart) * $moduleSize;
+                $content .= sprintf("0 0 0 rg %.3F %.3F %.3F %.3F re f\n", $x, $y, $width, $moduleSize);
+                $runStart = null;
+            }
+        }
+    }
 
     $objects = [];
     $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
@@ -73,7 +107,7 @@ function buildReservationPassPdf(array $pass, string $logoPath): string
     $objects[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
     $objects[6] = '<< /Length ' . strlen($content) . ">>\nstream\n" . $content . "endstream";
     $objects[7] = '<< /Type /XObject /Subtype /Image /Width ' . $logoWidth . ' /Height ' . $logoHeight . ' /ColorSpace ' . $logoColorSpace . ' /BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($logoBytes) . ">>\nstream\n" . $logoBytes . "\nendstream";
-    $objects[8] = '<< /Type /Annot /Subtype /Link /Rect [48 82 270 100] /Border [0 0 0] /A << /S /URI /URI (' . $escape((string) $pass['verification_url']) . ') >> >>';
+    $objects[8] = '<< /Type /Annot /Subtype /Link /Rect [420 43 544 167] /Border [0 0 0] /A << /S /URI /URI (' . $escape((string) $pass['verification_url']) . ') >> >>';
 
     $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
     $offsets = [0];

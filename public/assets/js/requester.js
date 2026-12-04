@@ -566,7 +566,7 @@ const RequesterApp = {
                 ['Time', `${formatTime12h(r.start_time)} – ${formatTime12h(r.end_time)}`, false],
                 ['Purpose', r.purpose, false],
                 ['Approved By', r.approved_by_name || 'Reservation Office', false],
-                ['Verification Code', r.pass_token, true],
+                ['Verification', 'Scan the QR code on the downloaded pass to check its current status.', false],
             ];
 
             lines.forEach(([label, value, isCode]) => {

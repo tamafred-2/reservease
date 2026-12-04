@@ -11,7 +11,8 @@
    php database/apply_migration.php
    ```
 
-5. Start PHP from the repository root with `php -S localhost:8000` and visit `http://localhost:8000/public/`.
+5. Install the PHP dependencies from the repository root with `composer install`.
+6. Start PHP from the repository root with `php -S localhost:8000` and visit `http://localhost:8000/public/`.
 
 PHP's `mail()` must be configured by the host for account invitations and password recovery. Account creation rolls back when the setup email cannot be sent. Password recovery always returns a generic response so it does not reveal whether an account exists.
 
@@ -26,7 +27,7 @@ Demo sign-in usernames include `admin`, `juan.delacruz`, `elena.reyes`, `mark.li
 - Profile pictures can be uploaded as JPG or PNG files up to 5 MB. Images are validated on the server and stored with the user record.
 - Users receive in-app notifications for reservation requests, changes, decisions, cancellations, and completion.
 - The account Activity page lets users open each recent activity to see its recorded details, timestamp, and connection address. The IPv6 loopback address `::1` is displayed as the local device during local development.
-- Approved and completed passes can be downloaded as branded PDFs with the FEU Roosevelt logo. Each pass has a random, database-backed verification token; the printed verification link checks that the reservation is still valid.
+- Approved and completed passes can be downloaded as branded PDFs with the FEU Roosevelt logo. Each pass has a QR code that opens online verification using its random, database-backed token; the verification page checks the current reservation status.
 - Account setup and password recovery use one-use, one-hour email links.
 - Time format and table density are stored per account and cached in browser storage.
 - Sign-in attempts are throttled by identifier and source IP. Authenticated requests check current account status and role and expire after 12 hours.

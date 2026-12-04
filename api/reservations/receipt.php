@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../includes/response.php';
 
 requireGetMethod();
 $authUser = requireAuth();
+closeSecureSession();
 
 $reservationId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($reservationId <= 0) {

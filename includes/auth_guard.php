@@ -27,6 +27,14 @@ function startSecureSession(): void
     }
 }
 
+/** Release the database-backed session lock once a read-only API has its user context. */
+function closeSecureSession(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+}
+
 function requireAuth(string $requiredRole = ''): array
 {
     startSecureSession();

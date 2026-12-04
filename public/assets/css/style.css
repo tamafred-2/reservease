@@ -1441,9 +1441,11 @@ tbody tr:hover {
 
 .modal {
     width: 100%;
+    min-width: 0;
     max-width: 470px;
     max-height: 92vh;
     overflow-y: auto;
+    overflow-x: hidden;
     background: var(--surface);
     border-radius: 16px;
     padding: 1.4rem;
@@ -1498,6 +1500,7 @@ tbody tr:hover {
 }
 
 .receipt-box {
+    min-width: 0;
     border: 2px dashed var(--feu-green);
     border-radius: 10px;
     padding: 1rem;
@@ -1505,14 +1508,20 @@ tbody tr:hover {
 }
 
 .receipt-code {
+    display: block;
+    max-width: 100%;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 1.1rem;
+    font-size: 0.78rem;
     font-weight: 800;
     color: var(--feu-green-dark);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .receipt-brand {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 1rem;
@@ -1520,6 +1529,8 @@ tbody tr:hover {
     border-bottom: 1px solid var(--border);
     color: var(--feu-green-dark);
 }
+
+.receipt-brand strong { min-width: 0; overflow-wrap: anywhere; }
 
 .receipt-brand img { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
 

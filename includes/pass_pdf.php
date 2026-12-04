@@ -57,13 +57,13 @@ function buildReservationPassPdf(array $pass, string $logoPath): string
         $y -= 38;
     }
 
-    $content .= "0.91 0.95 0.92 rg 38 95 519 77 re f\n";
-    $content .= $text(52, 152, 'AUTHENTICITY CHECK', 9, true, '0.02 0.30 0.20');
-    $content .= $text(52, 133, 'Verify this pass online. It is valid only while the reservation remains approved or completed.', 8, false, '0.15 0.23 0.19');
-    $content .= $text(52, 114, 'Verification code: ' . (string) $pass['pass_token'], 7.5, true, '0.02 0.30 0.20');
-    $content .= $text(52, 77, 'Open the verification link printed below, then enter the code above:', 8, false, '0.35 0.43 0.39');
-    $content .= $text(52, 60, (string) $pass['verification_url'], 8, true, '0.02 0.30 0.20');
-    $content .= $text(38, 30, 'This pass is individually issued and checked against the live reservation record.', 7, false, '0.40 0.47 0.43');
+    $content .= "0.91 0.95 0.92 rg 38 82 519 94 re f\n";
+    $content .= $text(52, 155, 'ONLINE VERIFICATION', 9, true, '0.02 0.30 0.20');
+    $content .= $text(52, 137, 'Verification code', 8, false, '0.15 0.23 0.19');
+    $token = strtoupper((string) $pass['pass_token']);
+    $content .= $text(52, 119, substr($token, 0, 32), 8, true, '0.02 0.30 0.20');
+    $content .= $text(52, 105, substr($token, 32), 8, true, '0.02 0.30 0.20');
+    $content .= $text(52, 89, 'Click here to verify this pass online.', 8, true, '0.02 0.30 0.20');
 
     $objects = [];
     $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
@@ -73,7 +73,7 @@ function buildReservationPassPdf(array $pass, string $logoPath): string
     $objects[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
     $objects[6] = '<< /Length ' . strlen($content) . ">>\nstream\n" . $content . "endstream";
     $objects[7] = '<< /Type /XObject /Subtype /Image /Width ' . $logoWidth . ' /Height ' . $logoHeight . ' /ColorSpace ' . $logoColorSpace . ' /BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($logoBytes) . ">>\nstream\n" . $logoBytes . "\nendstream";
-    $objects[8] = '<< /Type /Annot /Subtype /Link /Rect [48 54 555 74] /Border [0 0 0] /A << /S /URI /URI (' . $escape((string) $pass['verification_url']) . ') >> >>';
+    $objects[8] = '<< /Type /Annot /Subtype /Link /Rect [48 82 270 100] /Border [0 0 0] /A << /S /URI /URI (' . $escape((string) $pass['verification_url']) . ') >> >>';
 
     $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
     $offsets = [0];

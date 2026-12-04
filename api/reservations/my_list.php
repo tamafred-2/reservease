@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../includes/response.php';
 
 requireGetMethod();
 $authUser = requireAuth();
+closeSecureSession();
 
 $pdo = getDBConnection();
 

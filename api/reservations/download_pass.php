@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../includes/response.php';
 
 requireGetMethod();
 $authUser = requireAuth();
+closeSecureSession();
 $reservationId = (int) ($_GET['id'] ?? 0);
 if ($reservationId <= 0) jsonResponse(false, 'A valid reservation id is required.', null, 422);
 
@@ -35,7 +36,13 @@ if (!in_array($pass['status'], ['approved', 'completed'], true) || empty($pass['
     jsonResponse(false, 'A downloadable pass is only available for approved or completed reservations.', null, 409);
 }
 
-$appUrl = rtrim((string) ($_ENV['APP_URL'] ?? 'http://localhost:8000'), '/');
+$appUrl = rtrim((string) (getenv('APP_URL') ?: ($_ENV['APP_URL'] ?? '')), '/');
+$vercelUrl = getenv('VERCEL_PROJECT_PRODUCTION_URL') ?: getenv('VERCEL_URL');
+if ($vercelUrl && ($appUrl === '' || preg_match('~^https?://(localhost|127\.0\.0\.1)(:\d+)?(?:/|$)~i', $appUrl))) {
+    $appUrl = 'https://' . $vercelUrl;
+} elseif ($appUrl === '') {
+    $appUrl = 'http://localhost:8000';
+}
 $pass['verification_url'] = $appUrl . '/public/verify_pass.php?token=' . rawurlencode((string) $pass['pass_token']);
 try {
     $pdf = buildReservationPassPdf($pass, __DIR__ . '/../../public/assets/images/feu-logo.jpg');

@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../includes/response.php';
 $user = requireAuth();
 $pdo = getDBConnection();
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    closeSecureSession();
     $stmt = $pdo->prepare('SELECT time_format, table_density FROM user_preferences WHERE user_id = :user_id');
     $stmt->execute([':user_id' => $user['user_id']]);
     $prefs = $stmt->fetch() ?: ['time_format' => '12h', 'table_density' => 'comfortable'];

@@ -11,7 +11,6 @@ const RequesterApp = {
     activeReceiptId: null,
 
     async init() {
-        await (window.reserveEasePreferencesReady || Promise.resolve());
         CalendarView.init();
         this.bindEvents();
         await Promise.all([this.loadFacilities(), this.loadMyReservations()]);

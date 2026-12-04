@@ -4,6 +4,7 @@
  */
 const SettingsApp = {
     avatarPreviewUrl: null,
+    isVercelDeployment: false,
     async init() {
         await (window.reserveEasePreferencesReady || Promise.resolve());
         this.bindTabs();
@@ -160,6 +161,7 @@ const SettingsApp = {
     async loadLogs() {
         try {
             const res = await API.get('../api/auth/logs.php');
+            this.isVercelDeployment = Boolean(res.data.is_vercel_deployment);
             this.renderLogList('security-logs-list', res.data.security_logs || [], 'No security events recorded yet.');
             this.renderLogList('activity-logs-list', res.data.activity_logs || [], 'No recent activities recorded yet.');
         } catch {
@@ -225,8 +227,14 @@ const SettingsApp = {
     },
 
     displayIpAddress(address) {
-        if (address === '::1' || address === '127.0.0.1') return 'Local device (localhost)';
+        if (this.isLoopbackAddress(address)) {
+            return this.isVercelDeployment ? 'Unavailable (server loopback)' : 'Local device (localhost)';
+        }
         return address;
+    },
+
+    isLoopbackAddress(address) {
+        return ['::1', '127.0.0.1', '::ffff:127.0.0.1'].includes(String(address || '').toLowerCase());
     },
 
     bindActivityDetails() {
@@ -252,9 +260,13 @@ const SettingsApp = {
             ['Details', item.details || 'No additional details were recorded.'],
             ['When', this.formatActivityTimestamp(item.created_at)],
             ['Connection address', item.ip_address ? this.displayIpAddress(item.ip_address) : 'Not recorded'],
-            ...(item.ip_address === '::1' || item.ip_address === '127.0.0.1'
-                ? [['Address note', 'This is the local loopback address. It means the request came from this computer while using the local development server.']]
+            ...(this.isLoopbackAddress(item.ip_address)
+                ? [['Address note', this.isVercelDeployment
+                    ? 'This older activity recorded the deployment server loopback instead of the visitor address. New Vercel activity uses the forwarded client address when Vercel provides it.'
+                    : 'This is the local loopback address. It means the request came from this computer while using the local development server.']]
                 : []),
+            ...(item.rejection_reason ? [['Decline reason', item.rejection_reason]] : []),
+            ...(item.reviewed_by_name ? [['Reviewed by', item.reviewed_by_name]] : []),
         ];
         values.forEach(([label, value]) => {
             const row = document.createElement('div');

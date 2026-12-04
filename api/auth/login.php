@@ -22,7 +22,7 @@ if ($identifier === '' || $password === '') {
 $pdo = getDBConnection();
 ensureUserSettingsSchema($pdo);
 $identifierHash = hash('sha256', mb_strtolower($identifier));
-$ipAddress = mb_substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+$ipAddress = getClientIpAddress() ?? 'unknown';
 $pdo->exec('DELETE FROM login_attempts WHERE attempted_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
 $attemptCount = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE identifier_hash = :identifier_hash AND ip_address = :ip AND attempted_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
 $attemptCount->execute([':identifier_hash' => $identifierHash, ':ip' => $ipAddress]);

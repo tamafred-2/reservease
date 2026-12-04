@@ -68,7 +68,7 @@ try {
 
     $pdo->commit();
 
-    logUserEvent($pdo, $authUser['user_id'], 'activity', 'Declined Reservation', "Reservation #{$reservationId}");
+    logUserEvent($pdo, $authUser['user_id'], 'activity', 'Declined Reservation', "Reservation #{$reservationId}. Reason: {$rejectionReason}");
     createNotification($pdo, (int) $reservation['user_id'], 'Reservation declined', "Your reservation was declined: {$rejectionReason}", 'dashboard.php');
 
     jsonResponse(true, 'Reservation declined.', [

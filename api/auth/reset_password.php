@@ -26,6 +26,6 @@ $update->execute([':hash' => password_hash($password, PASSWORD_DEFAULT), ':id' =
 if (!$update->rowCount()) { $pdo->rollBack(); jsonResponse(false, 'Account is unavailable.', null, 400); }
 $pdo->prepare('UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = :user_id')->execute([':user_id' => $record['user_id']]);
 $log = $pdo->prepare('INSERT INTO user_logs (user_id, category, action, details, ip_address) VALUES (:user_id, \'security\', \'Password Reset\', \'Password reset via one-time email link\', :ip)');
-$log->execute([':user_id' => $record['user_id'], ':ip' => mb_substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45)]);
+$log->execute([':user_id' => $record['user_id'], ':ip' => getClientIpAddress()]);
 $pdo->commit();
 jsonResponse(true, 'Password reset. You can now sign in with your new password.');

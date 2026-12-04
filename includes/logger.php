@@ -1,6 +1,40 @@
 <?php
 declare(strict_types=1);
 
+/** Return true when this request is running in a Vercel deployment. */
+function isVercelDeployment(): bool
+{
+    return getenv('VERCEL') === '1' || getenv('VERCEL_URL') !== false;
+}
+
+/**
+ * Resolve the visitor IP from Vercel's trusted forwarded header in production.
+ * Never trust client-supplied forwarding headers in local or non-Vercel hosting.
+ */
+function getClientIpAddress(): ?string
+{
+    if (isVercelDeployment()) {
+        foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_X_VERCEL_FORWARDED_FOR', 'HTTP_X_REAL_IP'] as $header) {
+            $forwarded = trim((string) ($_SERVER[$header] ?? ''));
+            if ($forwarded !== '') {
+                foreach (explode(',', $forwarded) as $candidate) {
+                    $candidate = trim($candidate);
+                    if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                        return $candidate;
+                    }
+                }
+            }
+        }
+
+        // Vercel may not provide the public address for every request path.
+        // In that case, do not mistake the container's REMOTE_ADDR for the visitor.
+        return null;
+    }
+
+    $remoteAddress = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    return filter_var($remoteAddress, FILTER_VALIDATE_IP) !== false ? $remoteAddress : null;
+}
+
 /**
  * Ensure users table has first/middle/last name columns and user_logs exists.
  * Safe for databases imported before settings/profile fields were added.
@@ -60,7 +94,7 @@ function logUserEvent(PDO $pdo, int $userId, string $category, string $action, s
         return;
     }
 
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = getClientIpAddress();
     try {
         $stmt = $pdo->prepare(
             'INSERT INTO user_logs (user_id, category, action, details, ip_address)
@@ -71,7 +105,7 @@ function logUserEvent(PDO $pdo, int $userId, string $category, string $action, s
             ':category'   => $category,
             ':action'     => mb_substr($action, 0, 80),
             ':details'    => $details !== '' ? mb_substr($details, 0, 255) : null,
-            ':ip_address' => $ip !== '' ? mb_substr($ip, 0, 45) : null,
+            ':ip_address' => $ip !== null ? mb_substr($ip, 0, 45) : null,
         ]);
     } catch (Throwable $e) {
         error_log('User log insert skipped: ' . $e->getMessage());

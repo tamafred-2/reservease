@@ -31,7 +31,7 @@ $csrfToken = generateCsrfToken();
         <div id="manage-facilities" class="management-panel active" role="tabpanel">
         <section class="card management-section">
             <div class="card-header"><h2 class="card-title">Buildings</h2></div>
-            <form id="building-form" class="form-grid form-grid-3">
+            <form id="building-form" class="form-grid form-grid-3 management-form-compact-actions">
                 <input type="hidden" name="id">
                 <div class="form-group"><label for="building-name">Name</label><input id="building-name" name="name" maxlength="80" required></div>
                 <div class="form-group"><label for="building-code">Code</label><input id="building-code" name="code" maxlength="20" required></div>
@@ -43,7 +43,7 @@ $csrfToken = generateCsrfToken();
 
         <section class="card management-section">
             <div class="card-header"><h2 class="card-title">Facilities</h2></div>
-            <form id="facility-form" class="form-grid form-grid-3">
+            <form id="facility-form" class="form-grid form-grid-3 management-form-compact-actions">
                 <input type="hidden" name="id">
                 <div class="form-group"><label for="facility-building">Building</label><select id="facility-building" name="building_id" required></select></div>
                 <div class="form-group"><label for="facility-floor">Floor</label><input id="facility-floor" name="floor_label" maxlength="40" required></div>
@@ -67,7 +67,7 @@ $csrfToken = generateCsrfToken();
         <section class="card management-section">
             <div class="card-header"><h2 class="card-title">User Accounts</h2></div>
             <p class="facility-meta">New users receive a one-time email link to set their password.</p>
-            <form id="user-form" class="form-grid form-grid-3">
+            <form id="user-form" class="form-grid form-grid-3 management-form-compact-actions">
                 <input type="hidden" name="id">
                 <div class="form-group"><label for="user-school-id">School ID</label><input id="user-school-id" name="school_id" maxlength="30" required></div>
                 <div class="form-group"><label for="user-username">Username</label><input id="user-username" name="username" maxlength="40" autocomplete="off" required></div>

@@ -709,6 +709,18 @@ body.compact-mode td {
 
 .form-grid-3 { grid-template-columns: 1fr; }
 .management-section { margin-bottom: 1rem; }
+.management-section form.form-grid {
+    align-items: start;
+    column-gap: 1rem;
+    row-gap: 1.1rem;
+}
+.management-section .form-group { min-width: 0; }
+.management-section .form-actions { gap: 0.75rem; padding-top: 0.1rem; }
+.management-section form.management-form-compact-actions .form-actions {
+    grid-column: auto;
+    align-self: end;
+}
+.management-section .form-actions .btn { min-height: 44px; }
 .management-panel { display: none; }
 .management-panel.active { display: block; }
 .management-tabs { position: sticky; top: 72px; z-index: 10; background: var(--bg); padding-top: 0.5rem; }
@@ -726,6 +738,7 @@ body.compact-mode td {
     font-size: 0.85rem;
 }
 .management-row > span { min-width: 0; overflow-wrap: anywhere; }
+.management-section .actions-cell { gap: 0.55rem; }
 .availability-hint { min-height: 1.2em; margin: -0.35rem 0 0.35rem; color: var(--feu-green-dark); font-size: 0.8rem; font-weight: 600; }
 .availability-next { width: 100%; margin-top: 0.2rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); background: var(--feu-green-soft); color: var(--feu-green-dark); font-size: 0.8rem; font-weight: 700; }
 .page-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
@@ -1545,6 +1558,7 @@ tbody tr:hover {
     }
 
     .form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .management-section #hours-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 860px) {

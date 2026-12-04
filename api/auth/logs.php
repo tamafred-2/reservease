@@ -64,6 +64,20 @@ try {
     error_log('Could not query user_logs: ' . $e->getMessage());
 }
 
+$formatLogAddresses = static function (array $logs): array {
+    foreach ($logs as &$logEntry) {
+        $formattedAddress = formatActivityAddress(isset($logEntry['ip_address']) ? (string) $logEntry['ip_address'] : null);
+        $logEntry['ip_address'] = $formattedAddress['address'];
+        if ($formattedAddress['note'] !== null) {
+            $logEntry['address_note'] = $formattedAddress['note'];
+        }
+    }
+    unset($logEntry);
+    return $logs;
+};
+$securityLogs = $formatLogAddresses($securityLogs);
+$activityLogs = $formatLogAddresses($activityLogs);
+
 jsonResponse(true, 'Logs loaded.', [
     'security_logs' => $securityLogs,
     'activity_logs' => $activityLogs,

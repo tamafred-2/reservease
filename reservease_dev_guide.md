@@ -26,7 +26,7 @@ Demo sign-in usernames include `admin`, `juan.delacruz`, `elena.reyes`, `mark.li
 - Weekly hours and closures are enforced on submission and approval. Facilities without configured weekly hours are unrestricted. Changes that invalidate existing approved reservations are rejected. Request forms report the next available opening when a selected time is blocked.
 - Profile pictures can be uploaded as JPG or PNG files up to 5 MB. Images are validated on the server and stored with the user record.
 - Users receive in-app notifications for reservation requests, changes, decisions, cancellations, and completion.
-- The account Activity page lets users open each recent activity to see its recorded details, timestamp, and connection address. Vercel requests use Vercel's forwarded client IP when available; old server-loopback entries are labeled unavailable. Declined reservations include the full reason and reviewer in the requester's activity details.
+- The account Activity page lets users open each recent activity to see its recorded details, timestamp, and a masked connection address. Vercel requests use Vercel's forwarded client IP when available; old server-loopback entries are labeled unavailable. Declined reservations include the full reason and reviewer in the requester's activity details.
 - Approved and completed passes can be downloaded as branded PDFs with the FEU Roosevelt logo. Each pass has a QR code that opens online verification using its random, database-backed token; the verification page checks the current reservation status.
 - Account setup and password recovery use one-use, one-hour email links.
 - Time format and table density are stored per account and cached in browser storage.

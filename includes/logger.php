@@ -35,6 +35,37 @@ function getClientIpAddress(): ?string
     return filter_var($remoteAddress, FILTER_VALIDATE_IP) !== false ? $remoteAddress : null;
 }
 
+/** Return only a privacy-masked address and any context needed by the activity view. */
+function formatActivityAddress(?string $address): array
+{
+    if ($address === null || trim($address) === '') {
+        return ['address' => null, 'note' => null];
+    }
+
+    $address = trim($address);
+    if (in_array(strtolower($address), ['::1', '127.0.0.1', '::ffff:127.0.0.1'], true)) {
+        return isVercelDeployment()
+            ? ['address' => 'Unavailable (server loopback)', 'note' => 'This older activity recorded the deployment server address instead of the visitor address.']
+            : ['address' => 'Local device (localhost)', 'note' => 'This is the local loopback address from the development server.'];
+    }
+
+    if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+        $octets = explode('.', $address);
+        return ['address' => $octets[0] . '.' . $octets[1] . '.xxx.xxx (masked)', 'note' => null];
+    }
+
+    if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+        $packed = inet_pton($address);
+        $groups = $packed === false ? false : unpack('n*', $packed);
+        if (is_array($groups)) {
+            $prefix = implode(':', array_map(static fn (int $group): string => dechex($group), array_slice(array_values($groups), 0, 2)));
+            return ['address' => $prefix . ':… (masked)', 'note' => null];
+        }
+    }
+
+    return ['address' => 'Address recorded (masked)', 'note' => null];
+}
+
 /**
  * Ensure users table has first/middle/last name columns and user_logs exists.
  * Safe for databases imported before settings/profile fields were added.

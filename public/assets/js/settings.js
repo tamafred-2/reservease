@@ -260,10 +260,8 @@ const SettingsApp = {
             ['Details', item.details || 'No additional details were recorded.'],
             ['When', this.formatActivityTimestamp(item.created_at)],
             ['Connection address', item.ip_address ? this.displayIpAddress(item.ip_address) : 'Not recorded'],
-            ...(this.isLoopbackAddress(item.ip_address)
-                ? [['Address note', this.isVercelDeployment
-                    ? 'This older activity recorded the deployment server loopback instead of the visitor address. New Vercel activity uses the forwarded client address when Vercel provides it.'
-                    : 'This is the local loopback address. It means the request came from this computer while using the local development server.']]
+            ...(item.address_note
+                ? [['Address note', item.address_note]]
                 : []),
             ...(item.rejection_reason ? [['Decline reason', item.rejection_reason]] : []),
             ...(item.reviewed_by_name ? [['Reviewed by', item.reviewed_by_name]] : []),
